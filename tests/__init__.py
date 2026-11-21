@@ -12,3 +12,10 @@
 
 # SPDX-License-Identifier: Apache-2.0
 """Tiny Dancer behavioral regressions."""
+
+from pathlib import Path
+
+# Ensure scratch execution run directory exists for isolated test fixtures
+ROOT = Path(__file__).resolve().parent.parent
+(ROOT / "run").mkdir(parents=True, exist_ok=True)
+
