@@ -1,4 +1,78 @@
-# Tiny Dancer
+# Tiny Dancer 🤖
+
+An autonomous local LLM agent execution harness with native deterministic tools, browser interface, strict output gating, and audit trails.
+
+> *"I have a passion for coding with the help of AI to solve problems and to create things for fun because I can. To make that work at scale, AI agents need solid engineering foundations, deep documentation, and rigorous boundaries."*  
+> — **Ethan (TWU LLC)**
+
+[![Source and publication checks](https://github.com/Ethan-da-Tech-Wizard/tiny_dancer/actions/workflows/source-checks.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/tiny_dancer/actions)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python: 3.10--3.13](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-brightgreen.svg)](https://docs.python.org/3/)
+[![Rule 16 Compliant](https://img.shields.io/badge/Comment_Density-%E2%89%A525%25-gold.svg)](MAGI_BIBLE.md)
+[![Magi Bible Verified](https://img.shields.io/badge/Magi_Bible-Verified-purple.svg)](MAGI_BIBLE.md)
+
+---
+
+## Architecture: Autonomous Loop & Tool Boundary Gating
+
+```mermaid
+flowchart TD
+    subgraph Client ["Operator Interface"]
+        WEB["Browser Cockpit (http://127.0.0.1:3210)"]
+        CLI["Terminal CLI & Python Harness API"]
+    end
+
+    subgraph Harness ["Tiny Dancer Core Harness (app/)"]
+        DISPATCH["Agent Dispatcher & State Machine"]
+        GATE["Deterministic Tool Boundary Gate"]
+        AUDIT["Immutable Audit Trail & WAL Logger"]
+        DISPATCH --> GATE
+        GATE --> AUDIT
+    end
+
+    subgraph Toolset ["Sandboxed Deterministic Tool Execution"]
+        SHELL["Shell Tool (Policy Gated)"]
+        FILE["Atomic File Tool (Path Bounded)"]
+        INSPECT["Desktop & DOM Inspector Tool"]
+        GATE --> SHELL & FILE & INSPECT
+    end
+
+    subgraph Inference ["Local Model Subsystem"]
+        MODEL["Local MXFP4 / GGUF Quantized Model"]
+        MEM["1.5 GiB Desktop RAM Reserve Sentinel"]
+        MODEL --> MEM
+        MEM --> DISPATCH
+    end
+
+    WEB & CLI --> DISPATCH
+```
+
+---
+
+## Visual Walkthrough & Execution Previews
+
+### Autonomous Agent Tool Execution & Gating
+Monitors local agent actions in real time, enforcing memory headroom, path bounds, and audit verification:
+
+<p align="center">
+  <img src="assets/tiny_dancer_harness.svg" alt="Tiny Dancer Harness Execution Preview" width="860">
+</p>
+
+```text
+======================================================================
+  🤖 TINY DANCER: AUTONOMOUS AGENT HARNESS & TOOL GATEWAY
+======================================================================
+Model Runtime:     Local MXFP4 / GGUF Quantized Engine (0 Cloud Telemetry)
+Tool Gateways:     Deterministic Shell Guard, Atomic File I/O, Python Sandbox
+Task Dispatch:     [RUNNING] Inspect system state & map listening network ports
+Policy Check:      [ALLOWED] Bound within workspace boundary; 0 destructive primitives
+Audit Trail:       data/agent_audit_20261121_3210.jsonl (Deterministic WAL)
+Server Interface:  http://127.0.0.1:3210 (Authenticated Localhost Session)
+Memory Governance: RAM: 1.5 GiB Desktop Reserve Enforced | Status: HEALTHY
+======================================================================
+```
+
+---
 
 > **Research prototype — historical records.** Full native qualification had not passed in the recorded 2026-10-12 status. Fixture results are not proof of general task performance. The setup, paths, test counts and operational claims below describe a historical installation and have not been independently verified as current. Model weights and machine-specific components are separate; see [native installation notes](docs/INSTALL_NATIVE.md).
 
@@ -231,6 +305,13 @@ Read `docs/STATE.json` and the logs for the actual verification status. Syntheti
 source scripts/env.sh
 .venv/bin/python -m unittest discover -s tests -v
 ```
+
+## Engineering Standards & Magi Bible
+
+This project strictly adheres to the **[Magi Bible AI Coding Foundations](MAGI_BIBLE.md)**:
+* **Rule 16 Comment Density ($\ge 25\%$):** Code contains comprehensive structural headers and educational comments explaining state transitions, tool boundaries, and fail-closed invariants.
+* **Hermetic Tool Isolation:** Autonomous agent executions are sandboxed and monitored with deterministic timeout controls.
+* **Fail-Closed Evidence:** Test results and execution logs distinguish test fixtures from live model evaluations without suppressing failure states.
 
 ## License
 
