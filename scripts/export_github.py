@@ -25,7 +25,7 @@ import stat
 
 ROOT = Path(__file__).resolve().parents[1]
 OMITTED = '[local detail omitted from GitHub snapshot]'
-TOP_FILES = {'.gitignore', 'AGENTS.md', 'README.md', 'LICENSE', 'NOTICE',
+TOP_FILES = {'.gitignore', 'AGENTS.md', 'README.md', 'SECURITY.md', 'LICENSE', 'NOTICE',
              'config.json', 'requirements.lock.txt'}
 FOLDERS = {'app', 'scripts', 'tests', 'docs', 'licenses', '.github'}
 PRIVATE_KEYS = {

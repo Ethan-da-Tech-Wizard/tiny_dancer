@@ -205,9 +205,13 @@ async def local_auth(request, call_next):
             return JSONResponse({'detail':'Open the local workspace first, or supply its local access token'}, status_code=401)
     response = await call_next(request)
     # nosniff/DENY stop content sniffing and framing; no-store keeps task data out
-    # of browser caches.
+    # of browser caches. Artifacts are sandboxed so downloaded HTML/SVG cannot run scripts.
+    csp = ("default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+           if request.url.path.startswith('/artifacts/')
+           else "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")
     response.headers.update({'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY',
-        'Referrer-Policy':'same-origin', 'Cache-Control':'no-store'})
+        'Referrer-Policy':'same-origin', 'Cache-Control':'no-store',
+        'Content-Security-Policy':csp})
     # The cookie is only issued when the user opens the UI pages themselves.
     if request.url.path in ('/','/results'): response.set_cookie('tiny_dancer', token, httponly=True, samesite='strict')
     return response

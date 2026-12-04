@@ -15,6 +15,7 @@ let sessionId = null, currentJob = null, source = null, live = null, activityCou
 let latestJob = null, currentFolder = '', viewTimer = null;
 let reconciling = false;
 const gb = (n) => (n / 1024 ** 3).toFixed(1) + ' GB';
+const isSafeArtifact = (u) => typeof u === 'string' && u.startsWith('/artifacts/') && !u.includes('..');
 async function api(path, method='GET', data) {
   const response = await fetch(path, {method, headers:{'Content-Type':'application/json'}, body:data === undefined ? undefined : JSON.stringify(data)});
   if (!response.ok) {let message; try {message=(await response.json()).detail;} catch {message=response.statusText;} throw new Error(typeof message==='string' ? message : JSON.stringify(message));}
@@ -42,7 +43,7 @@ function toolEvent(name,args,result,historical=false) {
   $('#welcome')?.remove();const details=document.createElement('details');details.className='tool-event';
   const summary=document.createElement('summary'); summary.textContent='⌘ '+name+' · '+(result?'result saved':historical?'call saved':'running');
   const pre=document.createElement('pre');pre.textContent=(args || '')+(result?'\n\n'+result:'');details.append(summary,pre);
-  if(result) {try {const r=JSON.parse(result);if(r.artifact){const a=document.createElement('a');a.href=r.artifact;a.target='_blank';a.rel='noopener';a.textContent='Open saved output ↗';details.append(a);}}catch{}}
+  if(result) {try {const r=JSON.parse(result);if(isSafeArtifact(r.artifact)){const a=document.createElement('a');a.href=r.artifact;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open saved output ↗';details.append(a);}}catch{}}
   $('#messages').append(details);scroll();return details;
 }
 function activity(title,description='') {
@@ -102,7 +103,7 @@ function attach(job) {
     if(kind==='progress') $('#task-status').textContent=`Generating · ${data.tokens} tokens · ${data.seconds}s`;
     if(kind==='tool_start'){live?.classList.remove('streaming');live=null;lastTool=toolEvent(data.name,data.arguments);activity(data.name,'Running on your computer');$('#task-status').textContent='Running '+data.name+'…';}
     if(kind==='tool_result'){if(lastTool){lastTool.querySelector('summary').textContent='⌘ '+data.name+' · finished';lastTool.querySelector('pre').textContent+='\n\n'+data.result;
-      try{const r=JSON.parse(data.result);if(r.artifact){const a=document.createElement('a');a.href=r.artifact;a.target='_blank';a.rel='noopener';a.textContent='Open saved output ↗';lastTool.append(a);}}catch{}
+      try{const r=JSON.parse(data.result);if(isSafeArtifact(r.artifact)){const a=document.createElement('a');a.href=r.artifact;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open saved output ↗';lastTool.append(a);}}catch{}
       lastTool=null;}else toolEvent(data.name,'',data.result);activity(data.name,'Result saved');}
     if(kind==='metrics'){$('#task-status').textContent=`${data.completion_tokens} tokens · ${data.total_seconds}s · ${(data.decode_tokens_per_s||0).toFixed(1)} tok/s`;}
     if(kind==='context') activity('Context updated',data.message);
@@ -140,7 +141,7 @@ async function updateView(){
   if(!$('#viewer').open)return;
   try{const data=await api('/api/observe?source='+$('#view-source').value);if(!$('#viewer').open)return;
     $('#view-caption').textContent=data.available?(data.url||'Desktop snapshot')+' · refreshes every 3 seconds':data.message;
-    $('#view-image').classList.toggle('hidden',!data.available);if(data.available)$('#view-image').src=data.artifact+'?t='+data.at;
+    $('#view-image').classList.toggle('hidden',!data.available);if(data.available && isSafeArtifact(data.artifact))$('#view-image').src=data.artifact+'?t='+data.at;
   }catch(e){$('#view-caption').textContent=e.message;}
   if($('#viewer').open)viewTimer=setTimeout(updateView,3000);
 }
