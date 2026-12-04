@@ -13,6 +13,14 @@ An autonomous local LLM agent execution harness with native deterministic tools,
 
 ---
 
+## Verified Real Run
+
+Real source compilation (`compileall`), GitHub publication/safety boundary checks (`tests.test_github_export` — 13/13 OK), core harness unit suites (`test_patches`, `test_url_guard`, `test_working_memory`, `test_prompt_cache`, `test_validation_results`, `test_sampling`, `test_reasoning_policy`, `test_preserved_files`, `test_harmony`, `test_server_locks`, `test_request_models`, `test_test_authority` — 89/89 OK; 102/102 total), and real CLI smoke check (`scripts/ask.py --help`):
+
+![tiny_dancer — Real Test & CLI Verification](docs/assets/verified-run.png)
+
+---
+
 ## Architecture: Autonomous Loop & Tool Boundary Gating
 
 ```mermaid
