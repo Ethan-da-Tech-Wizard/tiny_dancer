@@ -1,0 +1,2 @@
+# Exclude bundled third-party license HTML notices from GitHub Linguist stats
+licenses/** linguist-vendored
